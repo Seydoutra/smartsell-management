@@ -1,0 +1,12 @@
+import {useState} from 'react'
+import type {Quote} from './types/models'
+import {updateQuoteDesignations} from './services/repository'
+export default function QuoteDesignationEditor({quote,canEdit,onSaved}:{quote:Quote;canEdit:boolean;onSaved:(quote:Quote)=>void}){
+ const[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const[items,setItems]=useState<{id:string;description:string;expected_description:string}[]>([]);
+ if(!canEdit)return null;
+ if(quote.status==='FACTURE')return <p className="no-print">Le devis converti en facture est conservé sans modification.</p>;
+ return <section className="billing-action-form no-print" aria-label="Modification des désignations du devis"><button type="button" className="ghost-action" disabled={busy} onClick={()=>{setItems((quote.quote_items||[]).filter(item=>item.id).map(item=>({id:item.id!,description:item.description,expected_description:item.description})));setError('');setNotice('');setOpen(value=>!value)}}>Modifier les désignations</button>{open&&<form onSubmit={async event=>{event.preventDefault();if(busy)return;if(!items.length||items.some(item=>!item.description.trim())){setError('Chaque ligne doit avoir une désignation.');return}setBusy(true);setError('');try{const updated=await updateQuoteDesignations(quote.id,items.map(item=>({...item,description:item.description.trim()})));onSaved(updated);setOpen(false);setNotice('Désignations enregistrées. Le devis affiché et son PDF sont à jour.')}catch(cause){setError(cause instanceof Error?cause.message:'Modification impossible.')}finally{setBusy(false)}}}>
+ <p>Modifiez les libellés sans changer les quantités, les prix ou le total du devis.</p>{items.map((item,index)=><label key={item.id} style={{display:'block',margin:'12px 0'}}>Désignation {index+1}<textarea required maxLength={4000} rows={3} value={item.description} disabled={busy} onChange={event=>setItems(current=>current.map(row=>row.id===item.id?{...row,description:event.target.value}:row))}/></label>)}
+ <button className="primary-btn compact" disabled={busy||!items.length}>{busy?'Enregistrement…':'Enregistrer les désignations'}</button><button className="ghost-action" type="button" disabled={busy} onClick={()=>setOpen(false)}>Annuler</button></form>}{error&&<p className="error-banner" role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}</section>
+}

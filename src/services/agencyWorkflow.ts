@@ -24,7 +24,8 @@ export async function createBillingOnce(operationId:string,kind:'FACTURE'|'DEVIS
  const id=checked(await db().rpc('create_billing_document_once',{p_operation_id:operationId,p_kind:kind,p_payload:payload}));
  invalidateBillingDocuments()
  const table=kind==='FACTURE'?'invoices':'quotes',items=kind==='FACTURE'?'invoice_items':'quote_items';
- const response=await db().from(table).select(`*,clients(name,email,address),projects(name),${items}(*)${kind==='FACTURE'?',payments(*)':''}`).eq('id',id).single();
+ const projectRelation=kind==='FACTURE'?'projects!invoices_project_id_fkey(name)':'projects!quotes_project_id_fkey(name)'
+ const response=await db().from(table).select(`*,clients(name,email,address),${projectRelation},${items}(*)${kind==='FACTURE'?',payments(*)':''}`).eq('id',id).single();
  if(response.error)throw new Error('Le document a été enregistré, mais sa lecture a échoué. Réessayez sans modifier le formulaire : le même document sera récupéré, sans doublon.');
  return response.data as unknown as Invoice|Quote
 }
