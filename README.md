@@ -9,12 +9,7 @@ Centre de gestion interne de Smartsell. Le projet fonctionne immédiatement en m
 3. Lancez `pnpm install` puis `pnpm dev`.
 4. Ouvrez l’adresse affichée.
 
-Compte de démonstration :
-
-- Email : `superadmin@smartsell.local`
-- Mot de passe : `Smartsell@2026!`
-
-Ces identifiants ne sont utilisés qu’en mode démo. Ils ne doivent jamais servir en production.
+Les accès de démonstration sont communiqués sur demande à l’équipe Smartsell. Ils ne doivent jamais servir en production.
 
 ## Passage en production
 
